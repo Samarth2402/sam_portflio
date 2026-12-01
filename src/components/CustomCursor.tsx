@@ -8,88 +8,73 @@ export default function CustomCursor() {
   const ringRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Hide default cursor
+    const isFinePointer = window.matchMedia("(pointer: fine)").matches;
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if (!isFinePointer || prefersReducedMotion) return;
+
     document.body.style.cursor = "none";
 
     const onMouseMove = (e: MouseEvent) => {
-      // Move dot instantly
       if (cursorRef.current) {
-        gsap.to(cursorRef.current, {
-          x: e.clientX,
-          y: e.clientY,
-          duration: 0,
-        });
+        gsap.set(cursorRef.current, { x: e.clientX, y: e.clientY });
       }
-      
-      // Move ring with lag
       if (ringRef.current) {
         gsap.to(ringRef.current, {
           x: e.clientX - 16,
           y: e.clientY - 16,
-          duration: 0.15,
+          duration: 0.14,
           ease: "power2.out",
         });
       }
     };
 
-    const onMouseEnter = () => {
-      if (ringRef.current) {
-        gsap.to(ringRef.current, {
-          scale: 1.5,
-          backgroundColor: "rgba(46, 217, 160, 0.2)",
-          borderColor: "rgba(46, 217, 160, 0)",
-          duration: 0.3,
-        });
-      }
-    };
+    const onMouseOver = (e: MouseEvent) => {
+      const target = (e.target as HTMLElement | null)?.closest(
+        "a, button, [role='button'], .cursor-pointer"
+      );
+      if (!ringRef.current) return;
 
-    const onMouseLeave = () => {
-      if (ringRef.current) {
+      if (target) {
+        gsap.to(ringRef.current, {
+          scale: 1.45,
+          backgroundColor: "rgba(46, 217, 160, 0.18)",
+          borderColor: "rgba(46, 217, 160, 0)",
+          duration: 0.25,
+        });
+      } else {
         gsap.to(ringRef.current, {
           scale: 1,
           backgroundColor: "transparent",
-          borderColor: "rgba(255, 255, 255, 0.5)",
-          duration: 0.3,
+          borderColor: "rgba(255, 255, 255, 0.45)",
+          duration: 0.25,
         });
       }
     };
 
     window.addEventListener("mousemove", onMouseMove);
-
-    // Add hover effects to all links and buttons
-    const attachHoverEvents = () => {
-      const clickables = document.querySelectorAll("a, button, .cursor-pointer");
-      clickables.forEach((el) => {
-        el.addEventListener("mouseenter", onMouseEnter);
-        el.addEventListener("mouseleave", onMouseLeave);
-        // Remove default cursor from clickables too
-        (el as HTMLElement).style.cursor = "none";
-      });
-    };
-
-    // Initial attach
-    attachHoverEvents();
-
-    // Re-attach on DOM mutations (simple observer)
-    const observer = new MutationObserver(() => attachHoverEvents());
-    observer.observe(document.body, { childList: true, subtree: true });
+    document.addEventListener("mouseover", onMouseOver);
 
     return () => {
       window.removeEventListener("mousemove", onMouseMove);
+      document.removeEventListener("mouseover", onMouseOver);
       document.body.style.cursor = "auto";
-      observer.disconnect();
     };
   }, []);
 
   return (
     <>
-      <div 
-        ref={cursorRef} 
-        className="fixed top-0 left-0 w-1.5 h-1.5 bg-[#2ED9A0] rounded-full pointer-events-none z-[100] transform -translate-x-1/2 -translate-y-1/2"
+      <div
+        ref={cursorRef}
+        aria-hidden="true"
+        className="hidden [@media(pointer:fine)]:block [@media(prefers-reduced-motion:reduce)]:!hidden fixed top-0 left-0 w-1.5 h-1.5 bg-[#2ED9A0] rounded-full pointer-events-none z-[100] -translate-x-1/2 -translate-y-1/2"
       />
-      <div 
-        ref={ringRef} 
-        className="fixed top-0 left-0 w-8 h-8 border border-white/50 rounded-full pointer-events-none z-[99] box-border"
+      <div
+        ref={ringRef}
+        aria-hidden="true"
+        className="hidden [@media(pointer:fine)]:block [@media(prefers-reduced-motion:reduce)]:!hidden fixed top-0 left-0 w-8 h-8 border border-white/45 rounded-full pointer-events-none z-[99] box-border"
       />
     </>
   );

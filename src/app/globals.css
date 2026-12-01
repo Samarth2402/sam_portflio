@@ -9,6 +9,10 @@
   --color-text-muted: #7D8793;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   background-color: var(--color-background);
   color: var(--color-text-primary);
@@ -17,7 +21,7 @@ body {
   overflow-x: hidden;
 }
 
-/* Hide scrollbar for a cleaner cinematic look */
+/* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
 }
